@@ -3,78 +3,81 @@
 #define MAX_V 100
 
 typedef struct {
-  int to;
-}edge;
+  int neighbors[MAX_V];
+  int count;
+  int visited;
+} Vertex;
 
-typedef struct{
-  edge edges[MAX_V];
-  int degree;
-}vertex;
+typedef struct {
+  Vertex *vertices;
+  int size;
+} Graph;
 
-typedef struct{
-  vertex vertices[MAX_V];
-  int vert;
-}graph;
-
-
-void addedges(graph *g, int u, int v)
+void init_graph(Graph *graph, Vertex *vertices, int size)
 {
-  int degree = g->vertices[u].degree;
-  if (degree >= MAX_V) return;
-  
-  g->vertices[u].edges[degree].to = v;
-  g->vertices[u].degree = ++degree;
+  graph->vertices = vertices;
+  graph->size = size;
+
+  for (int i = 0; i < size; i++) {
+    vertices[i].count = 0;
+    vertices[i].visited = 0;
+  }
 }
 
-void BFS(graph *g, int start)
+void add_edge(Graph *graph, int u, int v)
 {
-  int queue[g->vert + 1];
-  int visited[g->vert];
-  int first, last;
+  Vertex *vertex = &graph->vertices[u];
 
-  for (int i = 0; i < g->vert; i++) visited[i] = 0;
+  if (vertex->count >= MAX_V) return;
 
-  first = 0;
-  last = 0;
-  
-  queue[last++] = start; 
-  visited[start] = 1;
+  vertex->neighbors[vertex->count++] = v;
+}
 
-  while (last != first){
-    int u = queue[first++];
-    printf("%d ", u);
+void bfs(Graph *graph, int start)
+{
+  int queue[graph->size];
+  int first = 0, last = 0;
 
-    for(int k = 0; k < g->vertices[u].degree; k++){
-      
-      int v = g->vertices[u].edges[k].to;
+  queue[last++] = start;
+  graph->vertices[start].visited = 1;
 
-      if (!visited[v]){
-        queue[last++] = v;
-        visited[v] = 1;
-      }
+  while (first != last) {
+    int id = queue[first++];
+    Vertex *v = &graph->vertices[id];
+
+    printf("%d ", id);
+
+    for (int i = 0; i < v->count; i++) {
+      int next = v->neighbors[i];
+
+      if (graph->vertices[next].visited) continue;
+
+      queue[last++] = next;
+      graph->vertices[next].visited = 1;
     }
   }
 }
 
-    
 int main(void)
 {
-  int v, edges, start, u, t;
-  graph g = {0};
+  int size, edges, start, u, v;
 
-  if (scanf("%d%d", &v, &edges) != 2 || v <= 0 || v > MAX_V || edges < 0) return 0;
+  if (scanf("%d%d", &size, &edges) != 2 || size <= 0 || size > MAX_V || edges < 0) return 0;
 
-  g.vert = v;
+  Vertex vertices[size];
+  Graph graph;
+
+  init_graph(&graph, vertices, size);
 
   for (int i = 0; i < edges; i++) {
-    if (scanf("%d%d", &u, &t) != 2 || u < 0 || u >= v || t < 0 || t >= v) return 0;
-    addedges(&g, u, t);
+    if (scanf("%d%d", &u, &v) != 2 || u < 0 || u >= size || v < 0 || v >= size) return 0;
+    add_edge(&graph, u, v);
   }
-  if(scanf("%d", &start) != 1 || start < 0 || start >= v) return 0;
 
-  BFS(&g, start);
+  if (scanf("%d", &start) != 1 || start < 0 || start >= size) return 0;
+
+  bfs(&graph, start);
 
   putchar('\n');
-  
   return 0;
 }
